@@ -6,7 +6,7 @@ class HTMLNode:
         self, 
         tag: str | None = None,
         value: str | None = None, 
-        children: list['HTMLNode'] = None, 
+        children: list["HTMLNode"] = None, 
         props: dict[str, str] = None,
     ) -> None:
         self.tag = tag
@@ -32,7 +32,7 @@ class HTMLNode:
 
 class LeafNode(HTMLNode):
     def __init__(
-        self, 
+        self,
         tag: str | None, 
         value: str, 
         props: dict[str, str] | None = None
@@ -50,3 +50,26 @@ class LeafNode(HTMLNode):
 
     def __repr__(self) -> str:
         return f"LeafNode(tag={self.tag}, value={self.value}, props={self.props})"
+
+
+class ParentNode(HTMLNode):
+    def __init__(
+        self,
+        tag: str | None, 
+        children: list["HTMLNode"],
+        props: dict[str, str] | None = None
+    ) -> None:
+        super().__init__(tag, None, children, props)
+
+    def to_html(self):
+        if self.tag is None:
+            raise ValueError("ParentNode must have a tag to convert to HTML")
+
+        if self.children is None:
+            raise ValueError("ParentNode must have children to convert to HTML")
+
+        children_html = ""
+        for child in self.children:
+            children_html += child.to_html()
+
+        return f"<{self.tag}{self.props_to_html()}>{children_html}</{self.tag}>"
